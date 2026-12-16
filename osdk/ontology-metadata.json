@@ -2,7 +2,7 @@
   "actionTypes": {
     "activate-xrpc-endpoint": {
       "apiName": "activate-xrpc-endpoint",
-      "description": "Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.",
+      "description": "Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.",
       "displayName": "Activate XRPC Endpoint",
       "operations": [
         {
@@ -11,6 +11,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -109,22 +118,40 @@
           "required": true,
           "typeClasses": []
         },
-        "lastInvokedAt": {
+        "lastDeployedAt": {
           "dataType": {
             "type": "timestamp"
           },
           "description": "",
-          "displayName": "LastInvokedAt",
+          "displayName": "LastDeployedAt",
           "required": true,
           "typeClasses": []
         },
-        "methodPath": {
+        "method": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "MethodPath",
+          "displayName": "Method",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -151,8 +178,8 @@
     },
     "compile-kotoba-module": {
       "apiName": "compile-kotoba-module",
-      "description": "Triggers amu compile --target wasm32-browser for the specified kotoba source module.",
-      "displayName": "Compile Kotoba Module",
+      "description": "Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.",
+      "displayName": "Compile Kotoba UI Module",
       "operations": [
         {
           "objectTypeApiName": "KotobaUiModule",
@@ -169,12 +196,21 @@
           "required": true,
           "typeClasses": []
         },
-        "compileTarget": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "CompileTarget",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
+        "compiledAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "CompiledAt",
           "required": true,
           "typeClasses": []
         },
@@ -267,22 +303,40 @@
             }
           }
         },
-        "lastCompiledAt": {
+        "isActive": {
           "dataType": {
-            "type": "timestamp"
+            "type": "boolean"
           },
           "description": "",
-          "displayName": "LastCompiledAt",
+          "displayName": "IsActive",
           "required": false,
           "typeClasses": []
         },
-        "moduleSourcePath": {
+        "moduleName": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "ModuleSourcePath",
+          "displayName": "ModuleName",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "updatedAt": {
@@ -309,8 +363,8 @@
     },
     "deploy-worker": {
       "apiName": "deploy-worker",
-      "description": "Deploys the Cloudflare Worker with the current wrangler.jsonc configuration.",
-      "displayName": "Deploy Worker",
+      "description": "Triggers a wrangler deployment of the Cloudflare Worker artifact to the vin.etzhayyim.com edge.",
+      "displayName": "Deploy Cloudflare Worker",
       "operations": [
         {
           "objectTypeApiName": "CloudflareWorker",
@@ -318,13 +372,13 @@
         }
       ],
       "parameters": {
-        "assetRootPath": {
+        "canonicalTargetId": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "AssetRootPath",
-          "required": true,
+          "displayName": "CanonicalTargetId",
+          "required": false,
           "typeClasses": []
         },
         "createdAt": {
@@ -334,15 +388,6 @@
           "description": "",
           "displayName": "CreatedAt",
           "required": true,
-          "typeClasses": []
-        },
-        "deployedAt": {
-          "dataType": {
-            "type": "timestamp"
-          },
-          "description": "",
-          "displayName": "DeployedAt",
-          "required": false,
           "typeClasses": []
         },
         "egressPermitted": {
@@ -363,12 +408,12 @@
           "required": true,
           "typeClasses": []
         },
-        "entrypointPath": {
+        "entrypoint": {
           "dataType": {
             "type": "string"
           },
           "description": "",
-          "displayName": "EntrypointPath",
+          "displayName": "Entrypoint",
           "required": true,
           "typeClasses": []
         },
@@ -440,6 +485,33 @@
           },
           "description": "",
           "displayName": "IsDeployed",
+          "required": true,
+          "typeClasses": []
+        },
+        "lastDeployedAt": {
+          "dataType": {
+            "type": "timestamp"
+          },
+          "description": "",
+          "displayName": "LastDeployedAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -476,8 +548,8 @@
     },
     "forward-tool-call": {
       "apiName": "forward-tool-call",
-      "description": "Forwards a rewrapped MCP tools/call payload to the designated MCP router.",
-      "displayName": "Forward Tool Call",
+      "description": "Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.",
+      "displayName": "Forward MCP Tool Call",
       "operations": [
         {
           "objectTypeApiName": "McpToolCall",
@@ -485,6 +557,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -574,13 +655,22 @@
             }
           }
         },
-        "isForwarded": {
+        "invokedAt": {
           "dataType": {
-            "type": "boolean"
+            "type": "timestamp"
           },
           "description": "",
-          "displayName": "IsForwarded",
+          "displayName": "InvokedAt",
           "required": true,
+          "typeClasses": []
+        },
+        "ontologyVerificationState": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "payloadSizeBytes": {
@@ -590,6 +680,15 @@
           "description": "",
           "displayName": "PayloadSizeBytes",
           "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
+          "required": false,
           "typeClasses": []
         },
         "toolName": {
@@ -625,7 +724,7 @@
     },
     "register-vin-plate": {
       "apiName": "register-vin-plate",
-      "description": "Registers a new vehicle registration plate with its associated VIN code.",
+      "description": "Registers a new vehicle plate with its associated VIN code into the ontology.",
       "displayName": "Register VIN Plate",
       "operations": [
         {
@@ -634,6 +733,15 @@
         }
       ],
       "parameters": {
+        "canonicalTargetId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "CanonicalTargetId",
+          "required": false,
+          "typeClasses": []
+        },
         "createdAt": {
           "dataType": {
             "type": "timestamp"
@@ -723,13 +831,13 @@
             }
           }
         },
-        "isRegistered": {
+        "ontologyVerificationState": {
           "dataType": {
-            "type": "boolean"
+            "type": "string"
           },
           "description": "",
-          "displayName": "IsRegistered",
-          "required": true,
+          "displayName": "OntologyVerificationState",
+          "required": false,
           "typeClasses": []
         },
         "plateNumber": {
@@ -747,6 +855,24 @@
           },
           "description": "",
           "displayName": "RegisteredAt",
+          "required": false,
+          "typeClasses": []
+        },
+        "registrationStatus": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RegistrationStatus",
+          "required": true,
+          "typeClasses": []
+        },
+        "repositoryAnchorId": {
+          "dataType": {
+            "type": "string"
+          },
+          "description": "",
+          "displayName": "RepositoryAnchorId",
           "required": false,
           "typeClasses": []
         },
@@ -784,117 +910,109 @@
   },
   "actionTypesFullMetadata": {},
   "interfaceTypes": {
-    "DomainGovernedArtifact": {
+    "gov.DomainGovernedArtifact": {
       "allExtendsInterfaces": [],
       "allLinks": {},
       "allProperties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "allPropertiesV2": {},
-      "apiName": "DomainGovernedArtifact",
-      "description": "Common governed interface for cloud-itonami/app-itonami-vin under ADR-2608130100 and ADR-0093.",
+      "apiName": "gov.DomainGovernedArtifact",
+      "description": "Canonical governed artifact interface imported from west-manifest governance-core.",
       "displayName": "DomainGovernedArtifact",
       "extendsInterfaces": [],
       "implementedByObjectTypes": [],
       "links": {},
       "properties": {
-        "egressPermitted": {
-          "apiName": "egressPermitted",
+        "gov.egressPermitted": {
+          "apiName": "gov.egressPermitted",
           "dataType": {
             "type": "boolean"
           },
-          "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-          "displayName": "Egress Permitted",
+          "displayName": "gov.egressPermitted",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.egressPermitted",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.egressPermitted",
           "typeClasses": []
         },
-        "executionMode": {
-          "apiName": "executionMode",
+        "gov.executionMode": {
+          "apiName": "gov.executionMode",
           "dataType": {
             "type": "string"
           },
-          "description": "Palantir OSDK governed execution mode.",
-          "displayName": "Execution Mode",
+          "displayName": "gov.executionMode",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.executionMode",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.executionMode",
           "typeClasses": []
         },
-        "governanceStatus": {
-          "apiName": "governanceStatus",
+        "gov.governanceStatus": {
+          "apiName": "gov.governanceStatus",
           "dataType": {
             "type": "string"
           },
-          "description": "Fail-closed OSDK governance state.",
-          "displayName": "Governance Status",
+          "displayName": "gov.governanceStatus",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.governanceStatus",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.governanceStatus",
           "typeClasses": []
         },
-        "validationDigest": {
-          "apiName": "validationDigest",
+        "gov.validationDigest": {
+          "apiName": "gov.validationDigest",
           "dataType": {
             "type": "string"
           },
-          "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-          "displayName": "Validation Digest",
+          "displayName": "gov.validationDigest",
           "required": false,
-          "rid": "ri.interface.DomainGovernedArtifact.validationDigest",
+          "rid": "ri.interface.gov.DomainGovernedArtifact.gov.validationDigest",
           "typeClasses": []
         }
       },
       "propertiesV2": {},
-      "rid": "ri.interface.DomainGovernedArtifact"
+      "rid": "ri.interface.gov.DomainGovernedArtifact"
     }
   },
   "objectTypes": {
     "CloudflareWorker": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -906,7 +1024,7 @@
           "apiName": "hostedEndpoints",
           "cardinality": "MANY",
           "displayName": "hostedEndpoints",
-          "linkTypeRid": "ri.CloudflareWorker.worker-hosts-endpoint.XrpcEndpoint",
+          "linkTypeRid": "ri.CloudflareWorker.cloudflare-worker-hosts.XrpcEndpoint",
           "objectTypeApiName": "XrpcEndpoint",
           "status": "ACTIVE"
         },
@@ -914,7 +1032,7 @@
           "apiName": "servedModules",
           "cardinality": "MANY",
           "displayName": "servedModules",
-          "linkTypeRid": "ri.CloudflareWorker.worker-serves-ui-module.KotobaUiModule",
+          "linkTypeRid": "ri.CloudflareWorker.cloudflare-worker-serves.KotobaUiModule",
           "objectTypeApiName": "KotobaUiModule",
           "status": "ACTIVE"
         }
@@ -923,7 +1041,7 @@
         "aliases": [],
         "apiName": "CloudflareWorker",
         "datasources": [],
-        "description": "The deployed Cloudflare Worker instance that hosts the single POST /xrpc/<method> route.",
+        "description": "The deployed Cloudflare Worker artifact serving the vin.etzhayyim.com edge surface.",
         "displayName": "Cloudflare Worker",
         "icon": {
           "color": "#2D72D2",
@@ -933,12 +1051,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "assetRootPath": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "AssetRootPath",
-            "rid": "ri.CloudflareWorker.assetRootPath",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.CloudflareWorker.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -951,18 +1069,6 @@
             },
             "displayName": "CreatedAt",
             "rid": "ri.CloudflareWorker.createdAt",
-            "status": {
-              "type": "active"
-            },
-            "typeClasses": [],
-            "visibility": "NORMAL"
-          },
-          "deployedAt": {
-            "dataType": {
-              "type": "timestamp"
-            },
-            "displayName": "DeployedAt",
-            "rid": "ri.CloudflareWorker.deployedAt",
             "status": {
               "type": "active"
             },
@@ -993,12 +1099,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "entrypointPath": {
+          "entrypoint": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "EntrypointPath",
-            "rid": "ri.CloudflareWorker.entrypointPath",
+            "displayName": "Entrypoint",
+            "rid": "ri.CloudflareWorker.entrypoint",
             "status": {
               "type": "active"
             },
@@ -1035,6 +1141,42 @@
             },
             "displayName": "IsDeployed",
             "rid": "ri.CloudflareWorker.isDeployed",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "lastDeployedAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "LastDeployedAt",
+            "rid": "ri.CloudflareWorker.lastDeployedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.CloudflareWorker.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.CloudflareWorker.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1087,7 +1229,7 @@
     "KotobaUiModule": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1100,16 +1242,8 @@
           "cardinality": "ONE",
           "displayName": "servingWorker",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CloudflareWorker.worker-serves-ui-module.KotobaUiModule",
+          "linkTypeRid": "ri.CloudflareWorker.cloudflare-worker-serves.KotobaUiModule",
           "objectTypeApiName": "CloudflareWorker",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "displayedPlates",
-          "cardinality": "MANY",
-          "displayName": "displayedPlates",
-          "linkTypeRid": "ri.KotobaUiModule.ui-module-displays-plate.VinPlateRecord",
-          "objectTypeApiName": "VinPlateRecord",
           "status": "ACTIVE"
         }
       ],
@@ -1117,7 +1251,7 @@
         "aliases": [],
         "apiName": "KotobaUiModule",
         "datasources": [],
-        "description": "A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the browser surface.",
+        "description": "A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the appview surface.",
         "displayName": "Kotoba UI Module",
         "icon": {
           "color": "#2D72D2",
@@ -1139,12 +1273,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "compileTarget": {
+          "canonicalTargetId": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "CompileTarget",
-            "rid": "ri.KotobaUiModule.compileTarget",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.KotobaUiModule.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "compiledAt": {
+            "dataType": {
+              "type": "timestamp"
+            },
+            "displayName": "CompiledAt",
+            "rid": "ri.KotobaUiModule.compiledAt",
             "status": {
               "type": "active"
             },
@@ -1211,24 +1357,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastCompiledAt": {
+          "isActive": {
             "dataType": {
-              "type": "timestamp"
+              "type": "boolean"
             },
-            "displayName": "LastCompiledAt",
-            "rid": "ri.KotobaUiModule.lastCompiledAt",
+            "displayName": "IsActive",
+            "rid": "ri.KotobaUiModule.isActive",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "moduleSourcePath": {
+          "moduleName": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "ModuleSourcePath",
-            "rid": "ri.KotobaUiModule.moduleSourcePath",
+            "displayName": "ModuleName",
+            "rid": "ri.KotobaUiModule.moduleName",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.KotobaUiModule.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.KotobaUiModule.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1269,7 +1439,7 @@
     "McpRouter": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1278,11 +1448,20 @@
       },
       "linkTypes": [
         {
+          "apiName": "forwardingEndpoint",
+          "cardinality": "ONE",
+          "displayName": "forwardingEndpoint",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.XrpcEndpoint.xrpc-endpoint-forwards-to.McpRouter",
+          "objectTypeApiName": "XrpcEndpoint",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "receivingRouter",
           "cardinality": "ONE",
           "displayName": "receivingRouter",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.McpToolCall.tool-call-forwards-to-router.McpRouter",
+          "linkTypeRid": "ri.McpToolCall.mcp-tool-call-dispatched-to.McpRouter",
           "objectTypeApiName": "McpToolCall",
           "status": "ACTIVE"
         }
@@ -1291,7 +1470,7 @@
         "aliases": [],
         "apiName": "McpRouter",
         "datasources": [],
-        "description": "The downstream MCP router destination that receives forwarded tools/call requests.",
+        "description": "The MCP router instance that receives forwarded tools/call requests and dispatches to downstream handlers.",
         "displayName": "MCP Router",
         "icon": {
           "color": "#2D72D2",
@@ -1301,12 +1480,12 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
-          "avgLatencyMs": {
+          "canonicalTargetId": {
             "dataType": {
-              "type": "double"
+              "type": "string"
             },
-            "displayName": "AvgLatencyMs",
-            "rid": "ri.McpRouter.avgLatencyMs",
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.McpRouter.canonicalTargetId",
             "status": {
               "type": "active"
             },
@@ -1385,24 +1564,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastHealthCheckAt": {
+          "maxConcurrency": {
             "dataType": {
-              "type": "timestamp"
+              "type": "integer"
             },
-            "displayName": "LastHealthCheckAt",
-            "rid": "ri.McpRouter.lastHealthCheckAt",
+            "displayName": "MaxConcurrency",
+            "rid": "ri.McpRouter.maxConcurrency",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "routerUrl": {
+          "ontologyVerificationState": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "RouterUrl",
-            "rid": "ri.McpRouter.routerUrl",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.McpRouter.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.McpRouter.repositoryAnchorId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "routerVersion": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RouterVersion",
+            "rid": "ri.McpRouter.routerVersion",
             "status": {
               "type": "active"
             },
@@ -1443,7 +1646,7 @@
     "McpToolCall": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1452,19 +1655,10 @@
       },
       "linkTypes": [
         {
-          "apiName": "rewrappingEndpoint",
-          "cardinality": "ONE",
-          "displayName": "rewrappingEndpoint",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.XrpcEndpoint.endpoint-rewraps-to-tool-call.McpToolCall",
-          "objectTypeApiName": "XrpcEndpoint",
-          "status": "ACTIVE"
-        },
-        {
-          "apiName": "forwardedToolCalls",
+          "apiName": "dispatchedCalls",
           "cardinality": "MANY",
-          "displayName": "forwardedToolCalls",
-          "linkTypeRid": "ri.McpToolCall.tool-call-forwards-to-router.McpRouter",
+          "displayName": "dispatchedCalls",
+          "linkTypeRid": "ri.McpToolCall.mcp-tool-call-dispatched-to.McpRouter",
           "objectTypeApiName": "McpRouter",
           "status": "ACTIVE"
         }
@@ -1473,7 +1667,7 @@
         "aliases": [],
         "apiName": "McpToolCall",
         "datasources": [],
-        "description": "An MCP tools/call invocation produced by rewrapping an incoming XRPC request body.",
+        "description": "An inbound MCP tools/call request forwarded by the XRPC rewrap layer to the MCP router.",
         "displayName": "MCP Tool Call",
         "icon": {
           "color": "#2D72D2",
@@ -1483,6 +1677,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.McpToolCall.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1543,12 +1749,24 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isForwarded": {
+          "invokedAt": {
             "dataType": {
-              "type": "boolean"
+              "type": "timestamp"
             },
-            "displayName": "IsForwarded",
-            "rid": "ri.McpToolCall.isForwarded",
+            "displayName": "InvokedAt",
+            "rid": "ri.McpToolCall.invokedAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.McpToolCall.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1561,6 +1779,18 @@
             },
             "displayName": "PayloadSizeBytes",
             "rid": "ri.McpToolCall.payloadSizeBytes",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.McpToolCall.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1613,7 +1843,7 @@
     "VinPlateRecord": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1622,12 +1852,11 @@
       },
       "linkTypes": [
         {
-          "apiName": "displayingModule",
-          "cardinality": "ONE",
-          "displayName": "displayingModule",
-          "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.KotobaUiModule.ui-module-displays-plate.VinPlateRecord",
-          "objectTypeApiName": "KotobaUiModule",
+          "apiName": "queriedRecords",
+          "cardinality": "MANY",
+          "displayName": "queriedRecords",
+          "linkTypeRid": "ri.VinPlateRecord.vin-plate-record-queried-via.XrpcEndpoint",
+          "objectTypeApiName": "XrpcEndpoint",
           "status": "ACTIVE"
         }
       ],
@@ -1635,7 +1864,7 @@
         "aliases": [],
         "apiName": "VinPlateRecord",
         "datasources": [],
-        "description": "A vehicle registration plate record referenced by the appview UI layer.",
+        "description": "A vehicle registration plate record managed through the XRPC surface for VIN intelligence.",
         "displayName": "VIN Plate Record",
         "icon": {
           "color": "#2D72D2",
@@ -1645,6 +1874,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.VinPlateRecord.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1705,12 +1946,12 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "isRegistered": {
+          "ontologyVerificationState": {
             "dataType": {
-              "type": "boolean"
+              "type": "string"
             },
-            "displayName": "IsRegistered",
-            "rid": "ri.VinPlateRecord.isRegistered",
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.VinPlateRecord.ontologyVerificationState",
             "status": {
               "type": "active"
             },
@@ -1735,6 +1976,30 @@
             },
             "displayName": "RegisteredAt",
             "rid": "ri.VinPlateRecord.registeredAt",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "registrationStatus": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RegistrationStatus",
+            "rid": "ri.VinPlateRecord.registrationStatus",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.VinPlateRecord.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1787,7 +2052,7 @@
     "XrpcEndpoint": {
       "implementsInterfaces": [],
       "implementsInterfaces2": {
-        "DomainGovernedArtifact": {
+        "gov.DomainGovernedArtifact": {
           "actionTypes": {},
           "links": {},
           "properties": {},
@@ -1796,20 +2061,47 @@
       },
       "linkTypes": [
         {
+          "apiName": "routedEndpoints",
+          "cardinality": "MANY",
+          "displayName": "routedEndpoints",
+          "linkTypeRid": "ri.XrpcEndpoint.xrpc-endpoint-forwards-to.McpRouter",
+          "objectTypeApiName": "McpRouter",
+          "status": "ACTIVE"
+        },
+        {
           "apiName": "hostingWorker",
           "cardinality": "ONE",
           "displayName": "hostingWorker",
           "foreignKeyPropertyApiName": "entityId",
-          "linkTypeRid": "ri.CloudflareWorker.worker-hosts-endpoint.XrpcEndpoint",
+          "linkTypeRid": "ri.CloudflareWorker.cloudflare-worker-hosts.XrpcEndpoint",
           "objectTypeApiName": "CloudflareWorker",
           "status": "ACTIVE"
         },
         {
-          "apiName": "rewrappedToolCalls",
-          "cardinality": "MANY",
-          "displayName": "rewrappedToolCalls",
-          "linkTypeRid": "ri.XrpcEndpoint.endpoint-rewraps-to-tool-call.McpToolCall",
-          "objectTypeApiName": "McpToolCall",
+          "apiName": "queryingEndpoint",
+          "cardinality": "ONE",
+          "displayName": "queryingEndpoint",
+          "foreignKeyPropertyApiName": "entityId",
+          "linkTypeRid": "ri.VinPlateRecord.vin-plate-record-queried-via.XrpcEndpoint",
+          "objectTypeApiName": "VinPlateRecord",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "repositoryAnchor",
+          "cardinality": "ONE",
+          "displayName": "repositoryAnchor",
+          "foreignKeyPropertyApiName": "repositoryAnchorId",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vin-edge-surface-to-repository-anchor.XrpcEndpoint",
+          "objectTypeApiName": "gov.RepositoryAnchor",
+          "status": "ACTIVE"
+        },
+        {
+          "apiName": "canonicalDomain",
+          "cardinality": "ONE",
+          "displayName": "canonicalDomain",
+          "foreignKeyPropertyApiName": "canonicalTargetId",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vin-edge-surface-to-canonical-parent.XrpcEndpoint",
+          "objectTypeApiName": "oac.SekaiShushuDomain",
           "status": "ACTIVE"
         }
       ],
@@ -1817,7 +2109,7 @@
         "aliases": [],
         "apiName": "XrpcEndpoint",
         "datasources": [],
-        "description": "A registered XRPC method endpoint exposed on the vin.etzhayyim.com edge surface.",
+        "description": "A single POST /xrpc/<method> route registered on the Cloudflare Worker edge surface.",
         "displayName": "XRPC Endpoint",
         "icon": {
           "color": "#2D72D2",
@@ -1827,6 +2119,18 @@
         "pluralDisplayName": "",
         "primaryKey": "entityId",
         "properties": {
+          "canonicalTargetId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "CanonicalTargetId",
+            "rid": "ri.XrpcEndpoint.canonicalTargetId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
           "createdAt": {
             "dataType": {
               "type": "timestamp"
@@ -1899,24 +2203,48 @@
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "lastInvokedAt": {
+          "lastDeployedAt": {
             "dataType": {
               "type": "timestamp"
             },
-            "displayName": "LastInvokedAt",
-            "rid": "ri.XrpcEndpoint.lastInvokedAt",
+            "displayName": "LastDeployedAt",
+            "rid": "ri.XrpcEndpoint.lastDeployedAt",
             "status": {
               "type": "active"
             },
             "typeClasses": [],
             "visibility": "NORMAL"
           },
-          "methodPath": {
+          "method": {
             "dataType": {
               "type": "string"
             },
-            "displayName": "MethodPath",
-            "rid": "ri.XrpcEndpoint.methodPath",
+            "displayName": "Method",
+            "rid": "ri.XrpcEndpoint.method",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "ontologyVerificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "OntologyVerificationState",
+            "rid": "ri.XrpcEndpoint.ontologyVerificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repositoryAnchorId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "RepositoryAnchorId",
+            "rid": "ri.XrpcEndpoint.repositoryAnchorId",
             "status": {
               "type": "active"
             },
@@ -1953,54 +2281,176 @@
         "titleProperty": "entityId"
       },
       "sharedPropertyTypeMapping": {}
+    },
+    "gov.RepositoryAnchor": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vinEdgeSurfaceGovernedRecords",
+          "cardinality": "MANY",
+          "displayName": "vinEdgeSurfaceGovernedRecords",
+          "linkTypeRid": "ri.gov.RepositoryAnchor.vin-edge-surface-to-repository-anchor.XrpcEndpoint",
+          "objectTypeApiName": "XrpcEndpoint",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "gov.RepositoryAnchor",
+        "datasources": [],
+        "displayName": "Repository Anchor",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "repoId",
+        "properties": {
+          "org": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Owned Organization",
+            "rid": "ri.gov.RepositoryAnchor.org",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "repoId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Repository ID",
+            "rid": "ri.gov.RepositoryAnchor.repoId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "verificationState": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Verification State",
+            "rid": "ri.gov.RepositoryAnchor.verificationState",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.gov.RepositoryAnchor",
+        "status": "ACTIVE",
+        "titleProperty": "repoId"
+      },
+      "sharedPropertyTypeMapping": {}
+    },
+    "oac.SekaiShushuDomain": {
+      "implementsInterfaces": [],
+      "implementsInterfaces2": {},
+      "linkTypes": [
+        {
+          "apiName": "vinEdgeSurfaceDomainItems",
+          "cardinality": "MANY",
+          "displayName": "vinEdgeSurfaceDomainItems",
+          "linkTypeRid": "ri.oac.SekaiShushuDomain.vin-edge-surface-to-canonical-parent.XrpcEndpoint",
+          "objectTypeApiName": "XrpcEndpoint",
+          "status": "ACTIVE"
+        }
+      ],
+      "objectType": {
+        "aliases": [],
+        "apiName": "oac.SekaiShushuDomain",
+        "datasources": [],
+        "displayName": "Sekai Shushu Domain",
+        "icon": {
+          "color": "#2D72D2",
+          "name": "cube",
+          "type": "blueprint"
+        },
+        "pluralDisplayName": "",
+        "primaryKey": "domainId",
+        "properties": {
+          "canonicalCode": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Code",
+            "rid": "ri.oac.SekaiShushuDomain.canonicalCode",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          },
+          "domainId": {
+            "dataType": {
+              "type": "string"
+            },
+            "displayName": "Canonical Parent ID",
+            "rid": "ri.oac.SekaiShushuDomain.domainId",
+            "status": {
+              "type": "active"
+            },
+            "typeClasses": [],
+            "visibility": "NORMAL"
+          }
+        },
+        "rid": "ri.oac.SekaiShushuDomain",
+        "status": "ACTIVE",
+        "titleProperty": "domainId"
+      },
+      "sharedPropertyTypeMapping": {}
     }
   },
   "ontology": {
     "apiName": "cloudItonamiAppItonamiVin",
-    "description": "Ontology for the Cloudflare Worker edge surface that rewraps XRPC requests as MCP tools/call invocations and routes them to downstream MCP routers.",
+    "description": "Governs the Cloudflare Worker edge surface for vin.etzhayyim.com, modelling XRPC endpoints, MCP tool routing, Kotoba UI modules, and deployment artifacts for the Vehicle Registration Intelligence appl",
     "displayName": "VIN Edge Surface Ontology",
     "rid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vin-v1"
   },
   "queryTypes": {},
   "sharedPropertyTypes": {
-    "egressPermitted": {
-      "apiName": "egressPermitted",
+    "gov.egressPermitted": {
+      "apiName": "gov.egressPermitted",
       "dataType": {
         "type": "boolean"
       },
-      "description": "Green-Cross ADR-2608130100 egress posture (false by default).",
-      "displayName": "Egress Permitted",
-      "rid": "ri.spt.egressPermitted",
+      "displayName": "gov.egressPermitted",
+      "rid": "ri.spt.gov.egressPermitted",
       "typeClasses": []
     },
-    "executionMode": {
-      "apiName": "executionMode",
+    "gov.executionMode": {
+      "apiName": "gov.executionMode",
       "dataType": {
         "type": "string"
       },
-      "description": "Palantir OSDK governed execution mode.",
-      "displayName": "Execution Mode",
-      "rid": "ri.spt.executionMode",
+      "displayName": "gov.executionMode",
+      "rid": "ri.spt.gov.executionMode",
       "typeClasses": []
     },
-    "governanceStatus": {
-      "apiName": "governanceStatus",
+    "gov.governanceStatus": {
+      "apiName": "gov.governanceStatus",
       "dataType": {
         "type": "string"
       },
-      "description": "Fail-closed OSDK governance state.",
-      "displayName": "Governance Status",
-      "rid": "ri.spt.governanceStatus",
+      "displayName": "gov.governanceStatus",
+      "rid": "ri.spt.gov.governanceStatus",
       "typeClasses": []
     },
-    "validationDigest": {
-      "apiName": "validationDigest",
+    "gov.validationDigest": {
+      "apiName": "gov.validationDigest",
       "dataType": {
         "type": "string"
       },
-      "description": "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
-      "displayName": "Validation Digest",
-      "rid": "ri.spt.validationDigest",
+      "displayName": "gov.validationDigest",
+      "rid": "ri.spt.gov.validationDigest",
       "typeClasses": []
     }
   },

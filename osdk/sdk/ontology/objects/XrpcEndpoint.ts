@@ -1,8 +1,11 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { McpRouter } from './McpRouter.js';
 import type { CloudflareWorker } from './CloudflareWorker.js';
-import type { McpToolCall } from './McpToolCall.js';
+import type { VinPlateRecord } from './VinPlateRecord.js';
+import type { RepositoryAnchor } from './RepositoryAnchor.js';
+import type { SekaiShushuDomain } from './SekaiShushuDomain.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -18,23 +21,35 @@ import type {
 
 export namespace XrpcEndpoint {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isActive'
-    | 'lastInvokedAt'
-    | 'methodPath'
+    | 'lastDeployedAt'
+    | 'method'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly canonicalDomain: $SingleLinkAccessor<SekaiShushuDomain>;
     readonly hostingWorker: $SingleLinkAccessor<CloudflareWorker>;
-    readonly rewrappedToolCalls: McpToolCall.ObjectSet;
+    readonly queryingEndpoint: $SingleLinkAccessor<VinPlateRecord>;
+    readonly repositoryAnchor: $SingleLinkAccessor<RepositoryAnchor>;
+    readonly routedEndpoints: McpRouter.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -74,15 +89,27 @@ export namespace XrpcEndpoint {
     /**
      *   property status: active
      *
-     *   display name: 'LastInvokedAt'
+     *   display name: 'LastDeployedAt'
      */
-    readonly lastInvokedAt: $PropType['timestamp'] | undefined;
+    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'MethodPath'
+     *   display name: 'Method'
      */
-    readonly methodPath: $PropType['string'] | undefined;
+    readonly method: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +152,7 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     strictProps: XrpcEndpoint.StrictProps;
     requiredProps: 'entityId';
     apiName: 'XrpcEndpoint';
-    description: 'A registered XRPC method endpoint exposed on the vin.etzhayyim.com edge surface.';
+    description: 'A single POST /xrpc/<method> route registered on the Cloudflare Worker edge surface.';
     displayName: 'XRPC Endpoint';
     icon: {
       type: 'blueprint';
@@ -134,19 +161,28 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      canonicalDomain: $ObjectMetadata.Link<SekaiShushuDomain, false>;
       hostingWorker: $ObjectMetadata.Link<CloudflareWorker, false>;
-      rewrappedToolCalls: $ObjectMetadata.Link<McpToolCall, true>;
+      queryingEndpoint: $ObjectMetadata.Link<VinPlateRecord, false>;
+      repositoryAnchor: $ObjectMetadata.Link<RepositoryAnchor, false>;
+      routedEndpoints: $ObjectMetadata.Link<McpRouter, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -186,15 +222,27 @@ export interface XrpcEndpoint extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastInvokedAt'
+       *   display name: 'LastDeployedAt'
        */
-      lastInvokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'MethodPath'
+       *   display name: 'Method'
        */
-      methodPath: $PropertyDef<'string', 'nullable', 'single'>;
+      method: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

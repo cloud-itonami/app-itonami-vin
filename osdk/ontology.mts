@@ -1,9 +1,12 @@
 import {
+  type InterfaceType,
+  type ObjectType,
+  OntologyEntityTypeEnum,
   defineCreateObjectAction,
-  defineInterface,
   defineLink,
   defineObject,
-  defineSharedPropertyType,
+  importOntologyEntity,
+  importSharedPropertyType,
 } from "@osdk/maker";
 
 const str = () => ({ type: "string" as const });
@@ -31,51 +34,92 @@ const reqChoice = (values: readonly string[]) => ({
   allowedValues: oneOf(values),
 });
 
-export const sptValidationDigest = defineSharedPropertyType({
+// Canonical SharedPropertyTypes imported from com-junkawasaki/west-manifest governance-core (zero local duplication)
+export const sptValidationDigest = importSharedPropertyType({
   apiName: "validationDigest",
-  displayName: "Validation Digest",
-  type: "string",
-  description: "SHA-256 digest binding VALIDATE_ONLY admission to VALIDATE_AND_EXECUTE.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptExecutionMode = defineSharedPropertyType({
+export const sptExecutionMode = importSharedPropertyType({
   apiName: "executionMode",
-  displayName: "Execution Mode",
-  type: "string",
-  description: "Palantir OSDK governed execution mode.",
+  packageName: "gov",
+  typeHint: "string",
 });
-export const sptEgressPermitted = defineSharedPropertyType({
+export const sptEgressPermitted = importSharedPropertyType({
   apiName: "egressPermitted",
-  displayName: "Egress Permitted",
-  type: "boolean",
-  description: "Green-Cross ADR-2608130100 egress posture (false by default).",
+  packageName: "gov",
+  typeHint: "boolean",
 });
-export const sptGovernanceStatus = defineSharedPropertyType({
+export const sptGovernanceStatus = importSharedPropertyType({
   apiName: "governanceStatus",
-  displayName: "Governance Status",
-  type: "string",
-  description: "Fail-closed OSDK governance state.",
+  packageName: "gov",
+  typeHint: "string",
 });
 
-export const domainGovernedArtifact = defineInterface({
-  apiName: "DomainGovernedArtifact",
-  displayName: "DomainGovernedArtifact",
-  description: "Common governed interface for cloud-itonami/app-itonami-vin under ADR-2608130100 and ADR-0093.",
-  properties: {
-    validationDigest: sptValidationDigest,
-    executionMode: sptExecutionMode,
-    egressPermitted: sptEgressPermitted,
-    governanceStatus: sptGovernanceStatus,
+// Canonical InterfaceType imported from west-manifest.governance-core
+export const extDomainGovernedArtifact = {
+  __type: OntologyEntityTypeEnum.INTERFACE_TYPE,
+  apiName: "gov.DomainGovernedArtifact",
+  displayMetadata: {
+    displayName: "DomainGovernedArtifact",
+    description: "Canonical governed artifact interface imported from west-manifest governance-core.",
   },
-});
+  status: { type: "active" as const },
+  extendsInterfaces: [],
+  links: [],
+  propertiesV2: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+  propertiesV3: {
+    "gov.validationDigest": { required: true, sharedPropertyType: sptValidationDigest },
+    "gov.executionMode": { required: true, sharedPropertyType: sptExecutionMode },
+    "gov.egressPermitted": { required: true, sharedPropertyType: sptEgressPermitted },
+    "gov.governanceStatus": { required: true, sharedPropertyType: sptGovernanceStatus },
+  },
+} as const;
+importOntologyEntity(extDomainGovernedArtifact as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+// Canonical parent ObjectTypes imported for cross-ontology defineLink
+export const extRepositoryAnchor = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "gov.RepositoryAnchor",
+  displayName: "Repository Anchor",
+  pluralDisplayName: "Repository Anchors",
+  primaryKeyPropertyApiName: "repoId",
+  titlePropertyApiName: "repoId",
+  properties: [
+    { apiName: "repoId", type: "string", displayName: "Repository ID" },
+    { apiName: "org", type: "string", displayName: "Owned Organization" },
+    { apiName: "verificationState", type: "string", displayName: "Verification State" },
+  ],
+} as const;
+importOntologyEntity(extRepositoryAnchor as unknown as Parameters<typeof importOntologyEntity>[0]);
+
+export const extCanonicalParent = {
+  __type: OntologyEntityTypeEnum.OBJECT_TYPE,
+  apiName: "oac.SekaiShushuDomain",
+  displayName: "Sekai Shushu Domain",
+  pluralDisplayName: "Sekai Shushu Domains",
+  primaryKeyPropertyApiName: "domainId",
+  titlePropertyApiName: "domainId",
+  properties: [
+    { apiName: "domainId", type: "string", displayName: "Canonical Parent ID" },
+    { apiName: "canonicalCode", type: "string", displayName: "Canonical Code" },
+  ],
+} as const;
+importOntologyEntity(extCanonicalParent as unknown as Parameters<typeof importOntologyEntity>[0]);
 
 const interfaceMapping = [
   {
-    implements: domainGovernedArtifact,
+    implements: extDomainGovernedArtifact as unknown as InterfaceType,
     propertyMapping: [
-      { interfaceProperty: "validationDigest", mapsTo: "validationDigest" },
-      { interfaceProperty: "executionMode", mapsTo: "executionMode" },
-      { interfaceProperty: "egressPermitted", mapsTo: "egressPermitted" },
-      { interfaceProperty: "governanceStatus", mapsTo: "governanceStatus" },
+      { interfaceProperty: "gov.validationDigest", mapsTo: "validationDigest" },
+      { interfaceProperty: "gov.executionMode", mapsTo: "executionMode" },
+      { interfaceProperty: "gov.egressPermitted", mapsTo: "egressPermitted" },
+      { interfaceProperty: "gov.governanceStatus", mapsTo: "governanceStatus" },
     ],
   },
 ];
@@ -84,19 +128,22 @@ export const objXrpcEndpoint = defineObject({
   apiName: "XrpcEndpoint",
   displayName: "XRPC Endpoint",
   pluralDisplayName: "XRPC Endpoints",
-  description: "A registered XRPC method endpoint exposed on the vin.etzhayyim.com edge surface.",
+  description: "A single POST /xrpc/<method> route registered on the Cloudflare Worker edge surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    methodPath: str(),
+    method: str(),
     isActive: bool(),
-    lastInvokedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    lastDeployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -106,7 +153,7 @@ export const objMcpToolCall = defineObject({
   apiName: "McpToolCall",
   displayName: "MCP Tool Call",
   pluralDisplayName: "MCP Tool Calls",
-  description: "An MCP tools/call invocation produced by rewrapping an incoming XRPC request body.",
+  description: "An inbound MCP tools/call request forwarded by the XRPC rewrap layer to the MCP router.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -114,11 +161,14 @@ export const objMcpToolCall = defineObject({
     entityId: str(),
     toolName: str(),
     payloadSizeBytes: int(),
-    isForwarded: bool(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    invokedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -128,44 +178,22 @@ export const objMcpRouter = defineObject({
   apiName: "McpRouter",
   displayName: "MCP Router",
   pluralDisplayName: "MCP Routers",
-  description: "The downstream MCP router destination that receives forwarded tools/call requests.",
+  description: "The MCP router instance that receives forwarded tools/call requests and dispatches to downstream handlers.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    routerUrl: str(),
+    routerVersion: str(),
     isHealthy: bool(),
-    avgLatencyMs: dbl(),
-    lastHealthCheckAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
-    createdAt: ts(),
-    updatedAt: ts(),
-  },
-});
-
-export const objCloudflareWorker = defineObject({
-  apiName: "CloudflareWorker",
-  displayName: "Cloudflare Worker",
-  pluralDisplayName: "Cloudflare Workers",
-  description: "The deployed Cloudflare Worker instance that hosts the single POST /xrpc/<method> route.",
-  primaryKeyPropertyApiName: "entityId",
-  titlePropertyApiName: "entityId",
-  implementsInterfaces: interfaceMapping,
-  properties: {
-    entityId: str(),
-    workerName: str(),
-    entrypointPath: str(),
-    assetRootPath: str(),
-    isDeployed: bool(),
-    deployedAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    maxConcurrency: int(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -175,20 +203,49 @@ export const objKotobaUiModule = defineObject({
   apiName: "KotobaUiModule",
   displayName: "Kotoba UI Module",
   pluralDisplayName: "Kotoba UI Modules",
-  description: "A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the browser surface.",
+  description: "A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the appview surface.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
   properties: {
     entityId: str(),
-    moduleSourcePath: str(),
-    compileTarget: str(),
+    moduleName: str(),
+    compiledAt: ts(),
     bundleSizeBytes: int(),
-    lastCompiledAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    isActive: bool(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
+    createdAt: ts(),
+    updatedAt: ts(),
+  },
+});
+
+export const objCloudflareWorker = defineObject({
+  apiName: "CloudflareWorker",
+  displayName: "Cloudflare Worker",
+  pluralDisplayName: "Cloudflare Workers",
+  description: "The deployed Cloudflare Worker artifact serving the vin.etzhayyim.com edge surface.",
+  primaryKeyPropertyApiName: "entityId",
+  titlePropertyApiName: "entityId",
+  implementsInterfaces: interfaceMapping,
+  properties: {
+    entityId: str(),
+    workerName: str(),
+    entrypoint: str(),
+    isDeployed: bool(),
+    lastDeployedAt: ts(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
@@ -198,7 +255,7 @@ export const objVinPlateRecord = defineObject({
   apiName: "VinPlateRecord",
   displayName: "VIN Plate Record",
   pluralDisplayName: "VIN Plate Records",
-  description: "A vehicle registration plate record referenced by the appview UI layer.",
+  description: "A vehicle registration plate record managed through the XRPC surface for VIN intelligence.",
   primaryKeyPropertyApiName: "entityId",
   titlePropertyApiName: "entityId",
   implementsInterfaces: interfaceMapping,
@@ -206,19 +263,68 @@ export const objVinPlateRecord = defineObject({
     entityId: str(),
     plateNumber: str(),
     vinCode: str(),
-    isRegistered: bool(),
+    registrationStatus: str(),
     registeredAt: ts(),
-    validationDigest: str(),
-    executionMode: str(),
-    egressPermitted: bool(),
-    governanceStatus: str(),
+    repositoryAnchorId: str(),
+    canonicalTargetId: str(),
+    ontologyVerificationState: str(),
+    validationDigest: { type: "string" as const, sharedPropertyType: sptValidationDigest },
+    executionMode: { type: "string" as const, sharedPropertyType: sptExecutionMode },
+    egressPermitted: { type: "boolean" as const, sharedPropertyType: sptEgressPermitted },
+    governanceStatus: { type: "string" as const, sharedPropertyType: sptGovernanceStatus },
     createdAt: ts(),
     updatedAt: ts(),
   },
 });
 
-export const linkWorkerHostsEndpoint = defineLink({
-  apiName: "workerHostsEndpoint",
+export const linkXrpcEndpointForwardsTo = defineLink({
+  apiName: "xrpcEndpointForwardsTo",
+  one: {
+    object: objXrpcEndpoint,
+    metadata: {
+      apiName: "routedEndpoints",
+      displayName: "routedEndpoints",
+      pluralDisplayName: "routedEndpoints",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMcpRouter,
+    metadata: {
+      apiName: "forwardingEndpoint",
+      displayName: "forwardingEndpoint",
+      pluralDisplayName: "forwardingEndpoint",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkMcpToolCallDispatchedTo = defineLink({
+  apiName: "mcpToolCallDispatchedTo",
+  one: {
+    object: objMcpToolCall,
+    metadata: {
+      apiName: "dispatchedCalls",
+      displayName: "dispatchedCalls",
+      pluralDisplayName: "dispatchedCalls",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objMcpRouter,
+    metadata: {
+      apiName: "receivingRouter",
+      displayName: "receivingRouter",
+      pluralDisplayName: "receivingRouter",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "entityId",
+});
+
+export const linkCloudflareWorkerHosts = defineLink({
+  apiName: "cloudflareWorkerHosts",
   one: {
     object: objCloudflareWorker,
     metadata: {
@@ -240,54 +346,8 @@ export const linkWorkerHostsEndpoint = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkEndpointRewrapsToToolCall = defineLink({
-  apiName: "endpointRewrapsToToolCall",
-  one: {
-    object: objXrpcEndpoint,
-    metadata: {
-      apiName: "rewrappedToolCalls",
-      displayName: "rewrappedToolCalls",
-      pluralDisplayName: "rewrappedToolCalls",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMcpToolCall,
-    metadata: {
-      apiName: "rewrappingEndpoint",
-      displayName: "rewrappingEndpoint",
-      pluralDisplayName: "rewrappingEndpoint",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkToolCallForwardsToRouter = defineLink({
-  apiName: "toolCallForwardsToRouter",
-  one: {
-    object: objMcpToolCall,
-    metadata: {
-      apiName: "forwardedToolCalls",
-      displayName: "forwardedToolCalls",
-      pluralDisplayName: "forwardedToolCalls",
-      visibility: "NORMAL",
-    },
-  },
-  toMany: {
-    object: objMcpRouter,
-    metadata: {
-      apiName: "receivingRouter",
-      displayName: "receivingRouter",
-      pluralDisplayName: "receivingRouter",
-      visibility: "NORMAL",
-    },
-  },
-  manyForeignKeyProperty: "entityId",
-});
-
-export const linkWorkerServesUiModule = defineLink({
-  apiName: "workerServesUiModule",
+export const linkCloudflareWorkerServes = defineLink({
+  apiName: "cloudflareWorkerServes",
   one: {
     object: objCloudflareWorker,
     metadata: {
@@ -309,59 +369,86 @@ export const linkWorkerServesUiModule = defineLink({
   manyForeignKeyProperty: "entityId",
 });
 
-export const linkUiModuleDisplaysPlate = defineLink({
-  apiName: "uiModuleDisplaysPlate",
+export const linkVinPlateRecordQueriedVia = defineLink({
+  apiName: "vinPlateRecordQueriedVia",
   one: {
-    object: objKotobaUiModule,
+    object: objVinPlateRecord,
     metadata: {
-      apiName: "displayedPlates",
-      displayName: "displayedPlates",
-      pluralDisplayName: "displayedPlates",
+      apiName: "queriedRecords",
+      displayName: "queriedRecords",
+      pluralDisplayName: "queriedRecords",
       visibility: "NORMAL",
     },
   },
   toMany: {
-    object: objVinPlateRecord,
+    object: objXrpcEndpoint,
     metadata: {
-      apiName: "displayingModule",
-      displayName: "displayingModule",
-      pluralDisplayName: "displayingModule",
+      apiName: "queryingEndpoint",
+      displayName: "queryingEndpoint",
+      pluralDisplayName: "queryingEndpoint",
       visibility: "NORMAL",
     },
   },
   manyForeignKeyProperty: "entityId",
 });
 
+export const linkToRepositoryAnchor = defineLink({
+  apiName: "vinEdgeSurfaceToRepositoryAnchor",
+  one: {
+    object: extRepositoryAnchor as unknown as ObjectType,
+    metadata: {
+      apiName: "vinEdgeSurfaceGovernedRecords",
+      displayName: "vinEdgeSurfaceGovernedRecords",
+      pluralDisplayName: "vinEdgeSurfaceGovernedRecords",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objXrpcEndpoint,
+    metadata: {
+      apiName: "repositoryAnchor",
+      displayName: "repositoryAnchor",
+      pluralDisplayName: "repositoryAnchor",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "repositoryAnchorId",
+});
+
+export const linkToCanonicalParent = defineLink({
+  apiName: "vinEdgeSurfaceToCanonicalParent",
+  one: {
+    object: extCanonicalParent as unknown as ObjectType,
+    metadata: {
+      apiName: "vinEdgeSurfaceDomainItems",
+      displayName: "vinEdgeSurfaceDomainItems",
+      pluralDisplayName: "vinEdgeSurfaceDomainItems",
+      visibility: "NORMAL",
+    },
+  },
+  toMany: {
+    object: objXrpcEndpoint,
+    metadata: {
+      apiName: "canonicalDomain",
+      displayName: "canonicalDomain",
+      pluralDisplayName: "canonicalDomain",
+      visibility: "NORMAL",
+    },
+  },
+  manyForeignKeyProperty: "canonicalTargetId",
+});
+
 export const actionActivateXrpcEndpoint = defineCreateObjectAction({
   objectType: objXrpcEndpoint,
   apiName: "activate-xrpc-endpoint",
   displayName: "Activate XRPC Endpoint",
-  description: "Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.",
+  description: "Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    methodPath: reqStr(),
+    method: reqStr(),
     isActive: reqBool(),
-    lastInvokedAt: reqTs(),
-    egressPermitted: reqBool(),
-    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
-    validationDigest: reqStr(),
-    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
-    createdAt: reqTs(),
-  },
-});
-
-export const actionForwardToolCall = defineCreateObjectAction({
-  objectType: objMcpToolCall,
-  apiName: "forward-tool-call",
-  displayName: "Forward Tool Call",
-  description: "Forwards a rewrapped MCP tools/call payload to the designated MCP router.",
-  status: "active",
-  parameterConfiguration: {
-    entityId: reqStr(),
-    toolName: reqStr(),
-    payloadSizeBytes: reqInt(),
-    isForwarded: reqBool(),
+    lastDeployedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -373,14 +460,14 @@ export const actionForwardToolCall = defineCreateObjectAction({
 export const actionDeployWorker = defineCreateObjectAction({
   objectType: objCloudflareWorker,
   apiName: "deploy-worker",
-  displayName: "Deploy Worker",
-  description: "Deploys the Cloudflare Worker with the current wrangler.jsonc configuration.",
+  displayName: "Deploy Cloudflare Worker",
+  description: "Triggers a wrangler deployment of the Cloudflare Worker artifact to the vin.etzhayyim.com edge.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     workerName: reqStr(),
-    entrypointPath: reqStr(),
-    assetRootPath: reqStr(),
+    entrypoint: reqStr(),
+    isDeployed: reqBool(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),
@@ -392,13 +479,13 @@ export const actionDeployWorker = defineCreateObjectAction({
 export const actionCompileKotobaModule = defineCreateObjectAction({
   objectType: objKotobaUiModule,
   apiName: "compile-kotoba-module",
-  displayName: "Compile Kotoba Module",
-  description: "Triggers amu compile --target wasm32-browser for the specified kotoba source module.",
+  displayName: "Compile Kotoba UI Module",
+  description: "Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
-    moduleSourcePath: reqStr(),
-    compileTarget: reqStr(),
+    moduleName: reqStr(),
+    compiledAt: reqTs(),
     bundleSizeBytes: reqInt(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
@@ -412,13 +499,32 @@ export const actionRegisterVinPlate = defineCreateObjectAction({
   objectType: objVinPlateRecord,
   apiName: "register-vin-plate",
   displayName: "Register VIN Plate",
-  description: "Registers a new vehicle registration plate with its associated VIN code.",
+  description: "Registers a new vehicle plate with its associated VIN code into the ontology.",
   status: "active",
   parameterConfiguration: {
     entityId: reqStr(),
     plateNumber: reqStr(),
     vinCode: reqStr(),
-    isRegistered: reqBool(),
+    registrationStatus: reqStr(),
+    egressPermitted: reqBool(),
+    executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
+    validationDigest: reqStr(),
+    governanceStatus: reqChoice(["admitted", "passed", "recorded", "blocked"]),
+    createdAt: reqTs(),
+  },
+});
+
+export const actionForwardToolCall = defineCreateObjectAction({
+  objectType: objMcpToolCall,
+  apiName: "forward-tool-call",
+  displayName: "Forward MCP Tool Call",
+  description: "Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.",
+  status: "active",
+  parameterConfiguration: {
+    entityId: reqStr(),
+    toolName: reqStr(),
+    payloadSizeBytes: reqInt(),
+    invokedAt: reqTs(),
     egressPermitted: reqBool(),
     executionMode: reqChoice(["VALIDATE_ONLY", "VALIDATE_AND_EXECUTE"]),
     validationDigest: reqStr(),

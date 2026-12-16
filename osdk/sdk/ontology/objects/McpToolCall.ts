@@ -1,7 +1,6 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { XrpcEndpoint } from './XrpcEndpoint.js';
 import type { McpRouter } from './McpRouter.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -18,23 +17,31 @@ import type {
 
 export namespace McpToolCall {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isForwarded'
+    | 'invokedAt'
+    | 'ontologyVerificationState'
     | 'payloadSizeBytes'
+    | 'repositoryAnchorId'
     | 'toolName'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly forwardedToolCalls: McpRouter.ObjectSet;
-    readonly rewrappingEndpoint: $SingleLinkAccessor<XrpcEndpoint>;
+    readonly dispatchedCalls: McpRouter.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -68,15 +75,27 @@ export namespace McpToolCall {
     /**
      *   property status: active
      *
-     *   display name: 'IsForwarded'
+     *   display name: 'InvokedAt'
      */
-    readonly isForwarded: $PropType['boolean'] | undefined;
+    readonly invokedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'PayloadSizeBytes'
      */
     readonly payloadSizeBytes: $PropType['integer'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -125,7 +144,7 @@ export interface McpToolCall extends $ObjectTypeDefinition {
     strictProps: McpToolCall.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpToolCall';
-    description: 'An MCP tools/call invocation produced by rewrapping an incoming XRPC request body.';
+    description: 'An inbound MCP tools/call request forwarded by the XRPC rewrap layer to the MCP router.';
     displayName: 'MCP Tool Call';
     icon: {
       type: 'blueprint';
@@ -134,19 +153,24 @@ export interface McpToolCall extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      forwardedToolCalls: $ObjectMetadata.Link<McpRouter, true>;
-      rewrappingEndpoint: $ObjectMetadata.Link<XrpcEndpoint, false>;
+      dispatchedCalls: $ObjectMetadata.Link<McpRouter, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -180,15 +204,27 @@ export interface McpToolCall extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsForwarded'
+       *   display name: 'InvokedAt'
        */
-      isForwarded: $PropertyDef<'boolean', 'nullable', 'single'>;
+      invokedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'PayloadSizeBytes'
        */
       payloadSizeBytes: $PropertyDef<'integer', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

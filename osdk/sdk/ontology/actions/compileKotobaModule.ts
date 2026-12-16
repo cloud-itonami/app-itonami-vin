@@ -17,11 +17,17 @@ export namespace compileKotobaModule {
       nullable: false;
       type: 'integer';
     };
-    compileTarget: {
-      displayName: 'CompileTarget';
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    compiledAt: {
+      displayName: 'CompiledAt';
       multiplicity: false;
       nullable: false;
-      type: 'string';
+      type: 'timestamp';
     };
     createdAt: {
       displayName: 'CreatedAt';
@@ -53,16 +59,28 @@ export namespace compileKotobaModule {
       nullable: false;
       type: 'string';
     };
-    lastCompiledAt: {
-      displayName: 'LastCompiledAt';
+    isActive: {
+      displayName: 'IsActive';
       multiplicity: false;
       nullable: true;
-      type: 'timestamp';
+      type: 'boolean';
     };
-    moduleSourcePath: {
-      displayName: 'ModuleSourcePath';
+    moduleName: {
+      displayName: 'ModuleName';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -80,12 +98,14 @@ export namespace compileKotobaModule {
   };
 
   /**
-   * Triggers amu compile --target wasm32-browser for the specified kotoba source module.
+   * Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.
    */
   export interface Params {
     readonly bundleSizeBytes: ActionParam.PrimitiveType<'integer'>;
 
-    readonly compileTarget: ActionParam.PrimitiveType<'string'>;
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly compiledAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
@@ -97,9 +117,13 @@ export namespace compileKotobaModule {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly lastCompiledAt?: ActionParam.PrimitiveType<'timestamp'> | null;
+    readonly isActive?: ActionParam.PrimitiveType<'boolean'> | null;
 
-    readonly moduleSourcePath: ActionParam.PrimitiveType<'string'>;
+    readonly moduleName: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -109,7 +133,7 @@ export namespace compileKotobaModule {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Triggers amu compile --target wasm32-browser for the specified kotoba source module.
+     * Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: compileKotobaModule.Params,
@@ -124,29 +148,32 @@ export namespace compileKotobaModule {
 }
 
 /**
- * Triggers amu compile --target wasm32-browser for the specified kotoba source module.
+ * Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
  * @param {ActionParam.PrimitiveType<"integer">} bundleSizeBytes
- * @param {ActionParam.PrimitiveType<"string">} compileTarget
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
+ * @param {ActionParam.PrimitiveType<"timestamp">} compiledAt
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"timestamp">} [lastCompiledAt]
- * @param {ActionParam.PrimitiveType<"string">} moduleSourcePath
+ * @param {ActionParam.PrimitiveType<"boolean">} [isActive]
+ * @param {ActionParam.PrimitiveType<"string">} moduleName
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface compileKotobaModule extends ActionDefinition<compileKotobaModule.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'compileKotobaModule';
-    description: 'Triggers amu compile --target wasm32-browser for the specified kotoba source module.';
-    displayName: 'Compile Kotoba Module';
+    description: 'Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module.';
+    displayName: 'Compile Kotoba UI Module';
     modifiedEntities: {
       KotobaUiModule: {
         created: true;

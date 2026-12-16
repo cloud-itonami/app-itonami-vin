@@ -1,7 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
-import type { KotobaUiModule } from './KotobaUiModule.js';
+import type { XrpcEndpoint } from './XrpcEndpoint.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -17,23 +17,32 @@ import type {
 
 export namespace VinPlateRecord {
   export type PropertyKeys =
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'isRegistered'
+    | 'ontologyVerificationState'
     | 'plateNumber'
     | 'registeredAt'
+    | 'registrationStatus'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'vinCode';
 
   export interface Links {
-    readonly displayingModule: $SingleLinkAccessor<KotobaUiModule>;
+    readonly queriedRecords: XrpcEndpoint.ObjectSet;
   }
 
   export interface Props {
+    /**
+     *   property status: active
+     *
+     *   display name: 'CanonicalTargetId'
+     */
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -67,9 +76,9 @@ export namespace VinPlateRecord {
     /**
      *   property status: active
      *
-     *   display name: 'IsRegistered'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly isRegistered: $PropType['boolean'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -82,6 +91,18 @@ export namespace VinPlateRecord {
      *   display name: 'RegisteredAt'
      */
     readonly registeredAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RegistrationStatus'
+     */
+    readonly registrationStatus: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +151,7 @@ export interface VinPlateRecord extends $ObjectTypeDefinition {
     strictProps: VinPlateRecord.StrictProps;
     requiredProps: 'entityId';
     apiName: 'VinPlateRecord';
-    description: 'A vehicle registration plate record referenced by the appview UI layer.';
+    description: 'A vehicle registration plate record managed through the XRPC surface for VIN intelligence.';
     displayName: 'VIN Plate Record';
     icon: {
       type: 'blueprint';
@@ -139,18 +160,24 @@ export interface VinPlateRecord extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      displayingModule: $ObjectMetadata.Link<KotobaUiModule, false>;
+      queriedRecords: $ObjectMetadata.Link<XrpcEndpoint, true>;
     };
     pluralDisplayName: '';
     primaryKeyApiName: 'entityId';
     primaryKeyType: 'string';
     properties: {
+      /**
+       *   property status: active
+       *
+       *   display name: 'CanonicalTargetId'
+       */
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -184,9 +211,9 @@ export interface VinPlateRecord extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'IsRegistered'
+       *   display name: 'OntologyVerificationState'
        */
-      isRegistered: $PropertyDef<'boolean', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,6 +226,18 @@ export interface VinPlateRecord extends $ObjectTypeDefinition {
        *   display name: 'RegisteredAt'
        */
       registeredAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RegistrationStatus'
+       */
+      registrationStatus: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

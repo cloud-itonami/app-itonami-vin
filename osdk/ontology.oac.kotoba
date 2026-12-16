@@ -6,111 +6,131 @@
   (:version 1)
   (:schema-version "kotoba/oac/v1")
   (:status :active-companion)
-  (:as-of "2026-12-15")
+  (:verification-state :hypothesis)
+  (:as-of "2026-12-16")
   (:authority "cloud-itonami/app-itonami-vin")
   (:iri-base "https://itonami.cloud/ns/vin-edge-surface#")
+  (:imports ["lang/ontology-as-code.kotoba" "west-manifest/docs/process-cycle/ontology/oac/governance-core.kotoba" "itonami/ontology/oac-keisan-shushu.kotoba"])
 
   (class :vin-edge-surface/XrpcEndpoint
     (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/methodPath :vin-edge-surface/isActive :vin-edge-surface/lastInvokedAt])
-    (:invariant "A CloudflareWorker must have exactly one active XrpcEndpoint route matching POST /xrpc/<method>; no other routes may be active.")
-    (:meaning "Enforces that the Cloudflare Worker exposes exactly one route and that all XRPC traffic is rewrapped as MCP tools/call before forwarding."))
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/method :vin-edge-surface/isActive :vin-edge-surface/lastDeployedAt])
+    (:invariant "Every XrpcEndpoint must have exactly one XrpcRewrap transformation bound to its method.")
+    (:meaning "Transforms a POST /xrpc/<method> request body into an MCP tools/call envelope before forwarding to the MCP router."))
 
   (class :vin-edge-surface/McpToolCall
     (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/toolName :vin-edge-surface/payloadSizeBytes :vin-edge-surface/isForwarded])
-    (:invariant "Every McpToolCall produced by an XrpcEndpoint must have a non-empty toolName and payloadSizeBytes > 0.")
-    (:meaning "Guarantees that every incoming XRPC request body is faithfully rewrapped into an MCP tools/call envelope without data loss."))
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/toolName :vin-edge-surface/payloadSizeBytes :vin-edge-surface/invokedAt])
+    (:invariant "egressPermitted must be false when the validation digest does not match VALIDATE_AND_EXECUTE admission.")
+    (:meaning "Enforces Green-Cross ADR-2608130100 egress posture by evaluating whether outbound calls are permitted."))
 
   (class :vin-edge-surface/McpRouter
     (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/routerUrl :vin-edge-surface/isHealthy :vin-edge-surface/avgLatencyMs :vin-edge-surface/lastHealthCheckAt])
-    (:invariant "A McpToolCall may only be forwarded to an McpRouter whose isHealthy is true.")
-    (:meaning "Prevents forwarding of MCP tool calls to unhealthy routers."))
-
-  (class :vin-edge-surface/CloudflareWorker
-    (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
-    (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/workerName :vin-edge-surface/entrypointPath :vin-edge-surface/assetRootPath :vin-edge-surface/isDeployed :vin-edge-surface/deployedAt])
-    (:invariant "A KotobaUiModule must have compileTarget equal to 'wasm32-browser' and bundleSizeBytes > 0 before being served by a CloudflareWorker.")
-    (:meaning "Ensures that kotoba-ui modules are compiled to the correct WASM target and served as static assets."))
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/routerVersion :vin-edge-surface/isHealthy :vin-edge-surface/maxConcurrency])
+    (:invariant "bundleSizeBytes must be greater than zero and compiledAt must be more recent than the module's last source change.")
+    (:meaning "Defines the compilation boundary between shadow-cljs source and the WASM bundle served as static assets."))
 
   (class :vin-edge-surface/KotobaUiModule
     (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/moduleSourcePath :vin-edge-surface/compileTarget :vin-edge-surface/bundleSizeBytes :vin-edge-surface/lastCompiledAt])
-    (:invariant "A VinPlateRecord with isRegistered true must have a non-empty vinCode conforming to the 17-character VIN standard.")
-    (:meaning "Maintains referential integrity between Japanese vehicle registration plates and their VIN codes."))
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/moduleName :vin-edge-surface/compiledAt :vin-edge-surface/bundleSizeBytes :vin-edge-surface/isActive])
+    (:invariant "registrationStatus must transition only through the defined state machine (active → expired → suspended → active).")
+    (:meaning "Governs the admission of a VIN plate record into the ontology, validating VIN code structure and registration status transitions."))
+
+  (class :vin-edge-surface/CloudflareWorker
+    (:extends [:kotoba/Resource])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
+    (:primary-key :vin-edge-surface/entityId)
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/workerName :vin-edge-surface/entrypoint :vin-edge-surface/isDeployed :vin-edge-surface/lastDeployedAt])
+    (:invariant "maxConcurrency must be a positive integer and isHealthy must be true before any new dispatch is accepted.")
+    (:meaning "Coordinates the dispatch of MCP tool calls from the router to downstream handlers with concurrency control."))
 
   (class :vin-edge-surface/VinPlateRecord
     (:extends [:kotoba/Resource])
-    (:implements [:vin-edge-surface/DomainGovernedArtifact])
+    (:implements [:gov/DomainGovernedArtifact :gov/DomainGovernedArtifact])
+    (:verification-state :hypothesis)
     (:primary-key :vin-edge-surface/entityId)
-    (:required [:vin-edge-surface/entityId :vin-edge-surface/plateNumber :vin-edge-surface/vinCode :vin-edge-surface/isRegistered :vin-edge-surface/registeredAt])
+    (:required [:vin-edge-surface/entityId :vin-edge-surface/plateNumber :vin-edge-surface/vinCode :vin-edge-surface/registrationStatus :vin-edge-surface/registeredAt])
     (:invariant "Data != Authority; requires VALIDATE_ONLY before execution.")
-    (:meaning "A vehicle registration plate record referenced by the appview UI layer."))
+    (:meaning "A vehicle registration plate record managed through the XRPC surface for VIN intelligence."))
 
-  (relation :vin-edge-surface/workerHostsEndpoint
-    (:from :vin-edge-surface/CloudflareWorker)
-    (:to :vin-edge-surface/XrpcEndpoint)
-    (:foreign-key :vin-edge-surface/entityId))
-
-  (relation :vin-edge-surface/endpointRewrapsToToolCall
+  (relation :vin-edge-surface/xrpcEndpointForwardsTo
     (:from :vin-edge-surface/XrpcEndpoint)
-    (:to :vin-edge-surface/McpToolCall)
+    (:to :vin-edge-surface/McpRouter)
     (:foreign-key :vin-edge-surface/entityId))
 
-  (relation :vin-edge-surface/toolCallForwardsToRouter
+  (relation :vin-edge-surface/mcpToolCallDispatchedTo
     (:from :vin-edge-surface/McpToolCall)
     (:to :vin-edge-surface/McpRouter)
     (:foreign-key :vin-edge-surface/entityId))
 
-  (relation :vin-edge-surface/workerServesUiModule
+  (relation :vin-edge-surface/cloudflareWorkerHosts
+    (:from :vin-edge-surface/CloudflareWorker)
+    (:to :vin-edge-surface/XrpcEndpoint)
+    (:foreign-key :vin-edge-surface/entityId))
+
+  (relation :vin-edge-surface/cloudflareWorkerServes
     (:from :vin-edge-surface/CloudflareWorker)
     (:to :vin-edge-surface/KotobaUiModule)
     (:foreign-key :vin-edge-surface/entityId))
 
-  (relation :vin-edge-surface/uiModuleDisplaysPlate
-    (:from :vin-edge-surface/KotobaUiModule)
-    (:to :vin-edge-surface/VinPlateRecord)
+  (relation :vin-edge-surface/vinPlateRecordQueriedVia
+    (:from :vin-edge-surface/VinPlateRecord)
+    (:to :vin-edge-surface/XrpcEndpoint)
     (:foreign-key :vin-edge-surface/entityId))
+
+  (cross-relation :vin-edge-surface/vinEdgeSurfaceToRepositoryAnchor
+    (:from :vin-edge-surface/XrpcEndpoint)
+    (:target-ontology "west-manifest.governance-core")
+    (:to :gov/RepositoryAnchor)
+    (:foreign-key :vin-edge-surface/repositoryAnchorId))
+
+  (cross-relation :vin-edge-surface/vinEdgeSurfaceToCanonicalParent
+    (:from :vin-edge-surface/XrpcEndpoint)
+    (:target-ontology "itonami.oac.keisan.shushu")
+    (:to :oac/SekaiShushuDomain)
+    (:foreign-key :vin-edge-surface/canonicalTargetId))
 
   (action :vin-edge-surface/activate-xrpc-endpoint
     (:target :vin-edge-surface/XrpcEndpoint)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic."))
-
-  (action :vin-edge-surface/forward-tool-call
-    (:target :vin-edge-surface/McpToolCall)
-    (:execution-protocol :validate-only-then-execute)
-    (:authority :none-data-only)
-    (:meaning "Forwards a rewrapped MCP tools/call payload to the designated MCP router."))
+    (:meaning "Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing."))
 
   (action :vin-edge-surface/deploy-worker
     (:target :vin-edge-surface/CloudflareWorker)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Deploys the Cloudflare Worker with the current wrangler.jsonc configuration."))
+    (:meaning "Triggers a wrangler deployment of the Cloudflare Worker artifact to the vin.etzhayyim.com edge."))
 
   (action :vin-edge-surface/compile-kotoba-module
     (:target :vin-edge-surface/KotobaUiModule)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Triggers amu compile --target wasm32-browser for the specified kotoba source module."))
+    (:meaning "Invokes amu compile --target wasm32-browser to produce a WASM bundle for the specified Kotoba UI module."))
 
   (action :vin-edge-surface/register-vin-plate
     (:target :vin-edge-surface/VinPlateRecord)
     (:execution-protocol :validate-only-then-execute)
     (:authority :none-data-only)
-    (:meaning "Registers a new vehicle registration plate with its associated VIN code."))
+    (:meaning "Registers a new vehicle plate with its associated VIN code into the ontology."))
+
+  (action :vin-edge-surface/forward-tool-call
+    (:target :vin-edge-surface/McpToolCall)
+    (:execution-protocol :validate-only-then-execute)
+    (:authority :none-data-only)
+    (:meaning "Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch."))
 
 )
