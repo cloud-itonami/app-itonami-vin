@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace activateXrpcEndpoint {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -47,16 +53,28 @@ export namespace activateXrpcEndpoint {
       nullable: false;
       type: 'boolean';
     };
-    lastInvokedAt: {
-      displayName: 'LastInvokedAt';
+    lastDeployedAt: {
+      displayName: 'LastDeployedAt';
       multiplicity: false;
       nullable: false;
       type: 'timestamp';
     };
-    methodPath: {
-      displayName: 'MethodPath';
+    method: {
+      displayName: 'Method';
       multiplicity: false;
       nullable: false;
+      type: 'string';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
       type: 'string';
     };
     updatedAt: {
@@ -74,9 +92,11 @@ export namespace activateXrpcEndpoint {
   };
 
   /**
-   * Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.
+   * Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -89,9 +109,13 @@ export namespace activateXrpcEndpoint {
 
     readonly isActive: ActionParam.PrimitiveType<'boolean'>;
 
-    readonly lastInvokedAt: ActionParam.PrimitiveType<'timestamp'>;
+    readonly lastDeployedAt: ActionParam.PrimitiveType<'timestamp'>;
 
-    readonly methodPath: ActionParam.PrimitiveType<'string'>;
+    readonly method: ActionParam.PrimitiveType<'string'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly updatedAt?: ActionParam.PrimitiveType<'timestamp'> | null;
 
@@ -101,7 +125,7 @@ export namespace activateXrpcEndpoint {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.
+     * Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: activateXrpcEndpoint.Params,
@@ -116,27 +140,30 @@ export namespace activateXrpcEndpoint {
 }
 
 /**
- * Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.
+ * Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
  * @param {ActionParam.PrimitiveType<"boolean">} isActive
- * @param {ActionParam.PrimitiveType<"timestamp">} lastInvokedAt
- * @param {ActionParam.PrimitiveType<"string">} methodPath
+ * @param {ActionParam.PrimitiveType<"timestamp">} lastDeployedAt
+ * @param {ActionParam.PrimitiveType<"string">} method
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
  */
 export interface activateXrpcEndpoint extends ActionDefinition<activateXrpcEndpoint.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'activateXrpcEndpoint';
-    description: 'Marks an XRPC endpoint as active and begins accepting POST /xrpc/<method> traffic.';
+    description: 'Activates a registered XRPC endpoint on the Cloudflare Worker edge surface, enabling POST /xrpc/<method> routing.';
     displayName: 'Activate XRPC Endpoint';
     modifiedEntities: {
       XrpcEndpoint: {

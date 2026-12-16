@@ -11,6 +11,12 @@ import { $osdkMetadata } from '../../OntologyMetadata.js';
 export namespace forwardToolCall {
   // Represents the definition of the parameters for the action
   export type ParamsDefinition = {
+    canonicalTargetId: {
+      displayName: 'CanonicalTargetId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
+    };
     createdAt: {
       displayName: 'CreatedAt';
       multiplicity: false;
@@ -41,17 +47,29 @@ export namespace forwardToolCall {
       nullable: false;
       type: 'string';
     };
-    isForwarded: {
-      displayName: 'IsForwarded';
+    invokedAt: {
+      displayName: 'InvokedAt';
       multiplicity: false;
       nullable: false;
-      type: 'boolean';
+      type: 'timestamp';
+    };
+    ontologyVerificationState: {
+      displayName: 'OntologyVerificationState';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     payloadSizeBytes: {
       displayName: 'PayloadSizeBytes';
       multiplicity: false;
       nullable: false;
       type: 'integer';
+    };
+    repositoryAnchorId: {
+      displayName: 'RepositoryAnchorId';
+      multiplicity: false;
+      nullable: true;
+      type: 'string';
     };
     toolName: {
       displayName: 'ToolName';
@@ -74,9 +92,11 @@ export namespace forwardToolCall {
   };
 
   /**
-   * Forwards a rewrapped MCP tools/call payload to the designated MCP router.
+   * Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.
    */
   export interface Params {
+    readonly canonicalTargetId?: ActionParam.PrimitiveType<'string'> | null;
+
     readonly createdAt: ActionParam.PrimitiveType<'timestamp'>;
 
     readonly egressPermitted: ActionParam.PrimitiveType<'boolean'>;
@@ -87,9 +107,13 @@ export namespace forwardToolCall {
 
     readonly governanceStatus: ActionParam.PrimitiveType<'string'>;
 
-    readonly isForwarded: ActionParam.PrimitiveType<'boolean'>;
+    readonly invokedAt: ActionParam.PrimitiveType<'timestamp'>;
+
+    readonly ontologyVerificationState?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly payloadSizeBytes: ActionParam.PrimitiveType<'integer'>;
+
+    readonly repositoryAnchorId?: ActionParam.PrimitiveType<'string'> | null;
 
     readonly toolName: ActionParam.PrimitiveType<'string'>;
 
@@ -101,7 +125,7 @@ export namespace forwardToolCall {
   // Represents a fqn of the action
   export interface Signatures {
     /**
-     * Forwards a rewrapped MCP tools/call payload to the designated MCP router.
+     * Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.
      */
     applyAction<OP extends ApplyActionOptions>(
       args: forwardToolCall.Params,
@@ -116,19 +140,22 @@ export namespace forwardToolCall {
 }
 
 /**
- * Forwards a rewrapped MCP tools/call payload to the designated MCP router.
+ * Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.
  *
  * **Note on null values:** _For optional parameters, explicitly providing a null value instead of undefined
  * can change the behavior of the applied action. If prefills are configured, null prevents them
  * from being applied. If a parameter modifies an object's property, null will clear the data from
  * the object, whereas undefined would not modify that property._
+ * @param {ActionParam.PrimitiveType<"string">} [canonicalTargetId]
  * @param {ActionParam.PrimitiveType<"timestamp">} createdAt
  * @param {ActionParam.PrimitiveType<"boolean">} egressPermitted
  * @param {ActionParam.PrimitiveType<"string">} entityId
  * @param {ActionParam.PrimitiveType<"string">} executionMode
  * @param {ActionParam.PrimitiveType<"string">} governanceStatus
- * @param {ActionParam.PrimitiveType<"boolean">} isForwarded
+ * @param {ActionParam.PrimitiveType<"timestamp">} invokedAt
+ * @param {ActionParam.PrimitiveType<"string">} [ontologyVerificationState]
  * @param {ActionParam.PrimitiveType<"integer">} payloadSizeBytes
+ * @param {ActionParam.PrimitiveType<"string">} [repositoryAnchorId]
  * @param {ActionParam.PrimitiveType<"string">} toolName
  * @param {ActionParam.PrimitiveType<"timestamp">} [updatedAt]
  * @param {ActionParam.PrimitiveType<"string">} validationDigest
@@ -136,8 +163,8 @@ export namespace forwardToolCall {
 export interface forwardToolCall extends ActionDefinition<forwardToolCall.Signatures> {
   __DefinitionMetadata?: {
     apiName: 'forwardToolCall';
-    description: 'Forwards a rewrapped MCP tools/call payload to the designated MCP router.';
-    displayName: 'Forward Tool Call';
+    description: 'Forwards an inbound MCP tools/call request from the XRPC rewrap layer to the MCP router for dispatch.';
+    displayName: 'Forward MCP Tool Call';
     modifiedEntities: {
       McpToolCall: {
         created: true;

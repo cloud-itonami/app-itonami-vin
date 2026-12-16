@@ -1,6 +1,7 @@
 import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
+import type { XrpcEndpoint } from './XrpcEndpoint.js';
 import type { McpToolCall } from './McpToolCall.js';
 import type {
   PropertyKeys as $PropertyKeys,
@@ -17,19 +18,22 @@ import type {
 
 export namespace McpRouter {
   export type PropertyKeys =
-    | 'avgLatencyMs'
+    | 'canonicalTargetId'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
     | 'isHealthy'
-    | 'lastHealthCheckAt'
-    | 'routerUrl'
+    | 'maxConcurrency'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
+    | 'routerVersion'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
+    readonly forwardingEndpoint: $SingleLinkAccessor<XrpcEndpoint>;
     readonly receivingRouter: $SingleLinkAccessor<McpToolCall>;
   }
 
@@ -37,9 +41,9 @@ export namespace McpRouter {
     /**
      *   property status: active
      *
-     *   display name: 'AvgLatencyMs'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly avgLatencyMs: $PropType['double'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -79,15 +83,27 @@ export namespace McpRouter {
     /**
      *   property status: active
      *
-     *   display name: 'LastHealthCheckAt'
+     *   display name: 'MaxConcurrency'
      */
-    readonly lastHealthCheckAt: $PropType['timestamp'] | undefined;
+    readonly maxConcurrency: $PropType['integer'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'RouterUrl'
+     *   display name: 'OntologyVerificationState'
      */
-    readonly routerUrl: $PropType['string'] | undefined;
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RouterVersion'
+     */
+    readonly routerVersion: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -130,7 +146,7 @@ export interface McpRouter extends $ObjectTypeDefinition {
     strictProps: McpRouter.StrictProps;
     requiredProps: 'entityId';
     apiName: 'McpRouter';
-    description: 'The downstream MCP router destination that receives forwarded tools/call requests.';
+    description: 'The MCP router instance that receives forwarded tools/call requests and dispatches to downstream handlers.';
     displayName: 'MCP Router';
     icon: {
       type: 'blueprint';
@@ -139,12 +155,13 @@ export interface McpRouter extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
+      forwardingEndpoint: $ObjectMetadata.Link<XrpcEndpoint, false>;
       receivingRouter: $ObjectMetadata.Link<McpToolCall, false>;
     };
     pluralDisplayName: '';
@@ -154,9 +171,9 @@ export interface McpRouter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AvgLatencyMs'
+       *   display name: 'CanonicalTargetId'
        */
-      avgLatencyMs: $PropertyDef<'double', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -196,15 +213,27 @@ export interface McpRouter extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastHealthCheckAt'
+       *   display name: 'MaxConcurrency'
        */
-      lastHealthCheckAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      maxConcurrency: $PropertyDef<'integer', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'RouterUrl'
+       *   display name: 'OntologyVerificationState'
        */
-      routerUrl: $PropertyDef<'string', 'nullable', 'single'>;
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RouterVersion'
+       */
+      routerVersion: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

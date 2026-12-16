@@ -18,15 +18,17 @@ import type {
 
 export namespace CloudflareWorker {
   export type PropertyKeys =
-    | 'assetRootPath'
+    | 'canonicalTargetId'
     | 'createdAt'
-    | 'deployedAt'
     | 'egressPermitted'
     | 'entityId'
-    | 'entrypointPath'
+    | 'entrypoint'
     | 'executionMode'
     | 'governanceStatus'
     | 'isDeployed'
+    | 'lastDeployedAt'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest'
     | 'workerName';
@@ -40,21 +42,15 @@ export namespace CloudflareWorker {
     /**
      *   property status: active
      *
-     *   display name: 'AssetRootPath'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly assetRootPath: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
      *   display name: 'CreatedAt'
      */
     readonly createdAt: $PropType['timestamp'] | undefined;
-    /**
-     *   property status: active
-     *
-     *   display name: 'DeployedAt'
-     */
-    readonly deployedAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -70,9 +66,9 @@ export namespace CloudflareWorker {
     /**
      *   property status: active
      *
-     *   display name: 'EntrypointPath'
+     *   display name: 'Entrypoint'
      */
-    readonly entrypointPath: $PropType['string'] | undefined;
+    readonly entrypoint: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -91,6 +87,24 @@ export namespace CloudflareWorker {
      *   display name: 'IsDeployed'
      */
     readonly isDeployed: $PropType['boolean'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'LastDeployedAt'
+     */
+    readonly lastDeployedAt: $PropType['timestamp'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -139,7 +153,7 @@ export interface CloudflareWorker extends $ObjectTypeDefinition {
     strictProps: CloudflareWorker.StrictProps;
     requiredProps: 'entityId';
     apiName: 'CloudflareWorker';
-    description: 'The deployed Cloudflare Worker instance that hosts the single POST /xrpc/<method> route.';
+    description: 'The deployed Cloudflare Worker artifact serving the vin.etzhayyim.com edge surface.';
     displayName: 'Cloudflare Worker';
     icon: {
       type: 'blueprint';
@@ -148,10 +162,10 @@ export interface CloudflareWorker extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
       hostedEndpoints: $ObjectMetadata.Link<XrpcEndpoint, true>;
@@ -164,21 +178,15 @@ export interface CloudflareWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'AssetRootPath'
+       *   display name: 'CanonicalTargetId'
        */
-      assetRootPath: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
        *   display name: 'CreatedAt'
        */
       createdAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
-      /**
-       *   property status: active
-       *
-       *   display name: 'DeployedAt'
-       */
-      deployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -194,9 +202,9 @@ export interface CloudflareWorker extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'EntrypointPath'
+       *   display name: 'Entrypoint'
        */
-      entrypointPath: $PropertyDef<'string', 'nullable', 'single'>;
+      entrypoint: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -215,6 +223,24 @@ export interface CloudflareWorker extends $ObjectTypeDefinition {
        *   display name: 'IsDeployed'
        */
       isDeployed: $PropertyDef<'boolean', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'LastDeployedAt'
+       */
+      lastDeployedAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *

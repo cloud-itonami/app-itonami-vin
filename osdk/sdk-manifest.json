@@ -1,10 +1,10 @@
 {
   "ontologyRid": "ri.ontology.main.ontology.cloud-itonami-app-itonami-vin-v1",
   "ontologyApiName": "cloudItonamiAppItonamiVin",
-  "ontologySha256": "4c425de11092143d546dbd364bfc75ce588cc8d44f503f870c2e36ea1bcb4bc7",
-  "ontologyMetadataSha256": "41e56901cbee4503cc20a2cb30ea52ba0244e6a6d2e00608df05daa55ee3b143",
-  "sdkTreeSha256": "b06399bba6c3009c4b572be03c93725ac0d27560b3acdc4962298b67cab61244",
-  "fileCount": 19,
+  "ontologySha256": "ff85eb76aa56e42d772b4f47ac26a398ed07e5a7643082ecd7c82ebb4950bc3a",
+  "ontologyMetadataSha256": "1d38f973cbbf3165f77cfae31afe37c09f77ee2469f09e627f5dcbab2a0e9de1",
+  "sdkTreeSha256": "23df91ccf321925b15dde99d0737b1ae129f5dc395c4e5d35c52de352da53c8f",
+  "fileCount": 21,
   "files": [
     {
       "path": "sdk/OntologyMetadata.ts",
@@ -12,7 +12,7 @@
     },
     {
       "path": "sdk/index.ts",
-      "sha256": "038cc40c6fc10948ef0253a0be5c52129908a4576d61ada282338cabdc9f5c72"
+      "sha256": "60e94ec989ef4f3a3add06679046ed8c589bb2b700a0f3fc5d8b56a82c640436"
     },
     {
       "path": "sdk/ontology/actions.ts",
@@ -20,23 +20,23 @@
     },
     {
       "path": "sdk/ontology/actions/activateXrpcEndpoint.ts",
-      "sha256": "78ef25c8aeffee1540c88495534b9027ba3dbfa6be6d9bf54b9c0089d971597c"
+      "sha256": "1951b5603becd8f6c4b7b0ca230d5ce4f7d64a3854ad53f97eac63a102aafdaa"
     },
     {
       "path": "sdk/ontology/actions/compileKotobaModule.ts",
-      "sha256": "ff27e9784ecc257e34f857c44d4cbd4d04c2043f39fc147f1d7b5c4ff24ecbb0"
+      "sha256": "189a0860540bc304f69d0094372fceb46a4dd1b3b54b6f5d06b5bd6ed52c7f05"
     },
     {
       "path": "sdk/ontology/actions/deployWorker.ts",
-      "sha256": "7da8ae9b6d888fe7ce8b10cdeeaaf0aeefd3acfe3408f86c8fc3318e2c1a60f5"
+      "sha256": "96d884742f660898f189ccc69eab3cfe8c25e35182caf027612f4fbeb8acae3b"
     },
     {
       "path": "sdk/ontology/actions/forwardToolCall.ts",
-      "sha256": "9361579e4fdc69156b16efb3b29f3f0b8ee0ffd125eea9a8b784366a3d48c784"
+      "sha256": "ec27b6fabaf1df4b195427a6f63755296cd094b31ca652c6c81eea317531d6ca"
     },
     {
       "path": "sdk/ontology/actions/registerVinPlate.ts",
-      "sha256": "2cd4152c481e56475d6fc64e0793be28cf79041351e0a3b4b4fd7f4fc9ef0c33"
+      "sha256": "fe4b268a936ebbd01c13b7b02f49ebaf8c8ab55677a9fbe7f462986af9aac72a"
     },
     {
       "path": "sdk/ontology/agents.ts",
@@ -48,35 +48,43 @@
     },
     {
       "path": "sdk/ontology/interfaces/DomainGovernedArtifact.ts",
-      "sha256": "9d0d0173ce138fa0967d9ddf75d9cb8affc558b399c2c3f5c8ba14ce8ecc25f0"
+      "sha256": "ac53fde8353c9801d02af7d3d3bfeb11ad11ae20d715e847a3bde7fb8a24ea8b"
     },
     {
       "path": "sdk/ontology/objects.ts",
-      "sha256": "cfde0fe60cece6b18dee4f521d4c44929e0725ca666334a7a6a51bc8ddc22815"
+      "sha256": "487e01f014320067bd870e6978761b5cdadf34fb4bf000b6ac93a72f52c0723d"
     },
     {
       "path": "sdk/ontology/objects/CloudflareWorker.ts",
-      "sha256": "4b01830d75533513171720b08e2950445758b847ac337bfb331348467d5c43ea"
+      "sha256": "6fb643eb887c89e97922338eb803d961277f3ff23a0ac0ec0e4a928ef35268d1"
     },
     {
       "path": "sdk/ontology/objects/KotobaUiModule.ts",
-      "sha256": "41203329179d9cadc76639f22a9c07dff98df9b9c2c852e0a18737f427bda214"
+      "sha256": "1869d4fd64578604666c8362d91134e96a0a6a140f1f6a88ebf6bb059f7f0084"
     },
     {
       "path": "sdk/ontology/objects/McpRouter.ts",
-      "sha256": "7d40dd4834ce65be68e77da5b1bacaffb96042b199f5125ad654b414587cd5c1"
+      "sha256": "a131455b661b940013653aa2ba29b86689d13e31069a0def9662a7c1f9a38aa8"
     },
     {
       "path": "sdk/ontology/objects/McpToolCall.ts",
-      "sha256": "e28f2dfab873f9f021af6384f3d63f3a79fbdcd273662b769df0eaa1f41ccb97"
+      "sha256": "f7b0396f25965b7ca4805d3e2793f5525982222bff2ed154c744dbfe2831dcc1"
+    },
+    {
+      "path": "sdk/ontology/objects/RepositoryAnchor.ts",
+      "sha256": "c7f3e9628987f1ef457cb771ed483a7f967b3ac78dcafc215c5fd05be569f0e7"
+    },
+    {
+      "path": "sdk/ontology/objects/SekaiShushuDomain.ts",
+      "sha256": "56be4dd067c5ae3934e62ae34d887ef6358ed8031e5ca36ea60dfe01e51368e0"
     },
     {
       "path": "sdk/ontology/objects/VinPlateRecord.ts",
-      "sha256": "33f8dc133ba976ebc6e3b570709e80ce2573342c5cc5b78a76810bdbfa52a182"
+      "sha256": "ba44f6ed0f98258831271eda8e1baeee029a5f77c6c9cc51367842198140ce1e"
     },
     {
       "path": "sdk/ontology/objects/XrpcEndpoint.ts",
-      "sha256": "e8a0335dc1d807a8788ab7a19fb5c36435884de5bfecd71ac6a9958cee88eab0"
+      "sha256": "754c29a5774219ad39ebea50e9321679cdd16ed915cd0b69148896a47ad1bafc"
     },
     {
       "path": "sdk/ontology/queries.ts",

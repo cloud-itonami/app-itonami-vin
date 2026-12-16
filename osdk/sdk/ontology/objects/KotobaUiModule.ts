@@ -2,7 +2,6 @@ import type { PropertyDef as $PropertyDef } from '@osdk/client';
 import { $osdkMetadata } from '../../OntologyMetadata.js';
 import type { $ExpectedClientVersion } from '../../OntologyMetadata.js';
 import type { CloudflareWorker } from './CloudflareWorker.js';
-import type { VinPlateRecord } from './VinPlateRecord.js';
 import type {
   PropertyKeys as $PropertyKeys,
   ObjectTypeDefinition as $ObjectTypeDefinition,
@@ -19,19 +18,21 @@ import type {
 export namespace KotobaUiModule {
   export type PropertyKeys =
     | 'bundleSizeBytes'
-    | 'compileTarget'
+    | 'canonicalTargetId'
+    | 'compiledAt'
     | 'createdAt'
     | 'egressPermitted'
     | 'entityId'
     | 'executionMode'
     | 'governanceStatus'
-    | 'lastCompiledAt'
-    | 'moduleSourcePath'
+    | 'isActive'
+    | 'moduleName'
+    | 'ontologyVerificationState'
+    | 'repositoryAnchorId'
     | 'updatedAt'
     | 'validationDigest';
 
   export interface Links {
-    readonly displayedPlates: VinPlateRecord.ObjectSet;
     readonly servingWorker: $SingleLinkAccessor<CloudflareWorker>;
   }
 
@@ -45,9 +46,15 @@ export namespace KotobaUiModule {
     /**
      *   property status: active
      *
-     *   display name: 'CompileTarget'
+     *   display name: 'CanonicalTargetId'
      */
-    readonly compileTarget: $PropType['string'] | undefined;
+    readonly canonicalTargetId: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'CompiledAt'
+     */
+    readonly compiledAt: $PropType['timestamp'] | undefined;
     /**
      *   property status: active
      *
@@ -81,15 +88,27 @@ export namespace KotobaUiModule {
     /**
      *   property status: active
      *
-     *   display name: 'LastCompiledAt'
+     *   display name: 'IsActive'
      */
-    readonly lastCompiledAt: $PropType['timestamp'] | undefined;
+    readonly isActive: $PropType['boolean'] | undefined;
     /**
      *   property status: active
      *
-     *   display name: 'ModuleSourcePath'
+     *   display name: 'ModuleName'
      */
-    readonly moduleSourcePath: $PropType['string'] | undefined;
+    readonly moduleName: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'OntologyVerificationState'
+     */
+    readonly ontologyVerificationState: $PropType['string'] | undefined;
+    /**
+     *   property status: active
+     *
+     *   display name: 'RepositoryAnchorId'
+     */
+    readonly repositoryAnchorId: $PropType['string'] | undefined;
     /**
      *   property status: active
      *
@@ -132,7 +151,7 @@ export interface KotobaUiModule extends $ObjectTypeDefinition {
     strictProps: KotobaUiModule.StrictProps;
     requiredProps: 'entityId';
     apiName: 'KotobaUiModule';
-    description: 'A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the browser surface.';
+    description: 'A shadow-cljs + reagent + kotoba-ui module compiled to WASM for the appview surface.';
     displayName: 'Kotoba UI Module';
     icon: {
       type: 'blueprint';
@@ -141,13 +160,12 @@ export interface KotobaUiModule extends $ObjectTypeDefinition {
     };
     implements: [];
     interfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     inverseInterfaceMap: {
-      DomainGovernedArtifact: {};
+      'gov.DomainGovernedArtifact': {};
     };
     links: {
-      displayedPlates: $ObjectMetadata.Link<VinPlateRecord, true>;
       servingWorker: $ObjectMetadata.Link<CloudflareWorker, false>;
     };
     pluralDisplayName: '';
@@ -163,9 +181,15 @@ export interface KotobaUiModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'CompileTarget'
+       *   display name: 'CanonicalTargetId'
        */
-      compileTarget: $PropertyDef<'string', 'nullable', 'single'>;
+      canonicalTargetId: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'CompiledAt'
+       */
+      compiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
       /**
        *   property status: active
        *
@@ -199,15 +223,27 @@ export interface KotobaUiModule extends $ObjectTypeDefinition {
       /**
        *   property status: active
        *
-       *   display name: 'LastCompiledAt'
+       *   display name: 'IsActive'
        */
-      lastCompiledAt: $PropertyDef<'timestamp', 'nullable', 'single'>;
+      isActive: $PropertyDef<'boolean', 'nullable', 'single'>;
       /**
        *   property status: active
        *
-       *   display name: 'ModuleSourcePath'
+       *   display name: 'ModuleName'
        */
-      moduleSourcePath: $PropertyDef<'string', 'nullable', 'single'>;
+      moduleName: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'OntologyVerificationState'
+       */
+      ontologyVerificationState: $PropertyDef<'string', 'nullable', 'single'>;
+      /**
+       *   property status: active
+       *
+       *   display name: 'RepositoryAnchorId'
+       */
+      repositoryAnchorId: $PropertyDef<'string', 'nullable', 'single'>;
       /**
        *   property status: active
        *
